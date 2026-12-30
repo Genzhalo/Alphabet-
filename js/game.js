@@ -124,7 +124,7 @@ const Game = (() => {
     celebrate();
     render();
     schedule(() => Sound.play('praise', praise.audio, praise.text, state.lang, state.muted), 180);
-    schedule(() => newRound(target.id), 2500);
+    schedule(() => newRound(target.id), 3300);
   }
 
   function makeTile(item) {

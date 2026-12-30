@@ -1,9 +1,14 @@
 // Озвучка букв і короткі звукові ефекти.
 const Sound = (() => {
+  // Швидкість голосу: 1 — як у записі, менше — повільніше. Висота голосу не змінюється.
+  const VOICE_SPEED = 0.75;
   const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
   // Один елемент на всі звуки: Safari на iPhone дозволяє відтворення з таймера
   // лише тому елементу, який уже запускався від дотику.
   const player = new Audio();
+  player.preservesPitch = true;
+  player.webkitPreservesPitch = true;
+  player.defaultPlaybackRate = VOICE_SPEED;
   let token = 0;
   let onChange = () => {};
   let audioCtx = null;
@@ -34,7 +39,7 @@ const Sound = (() => {
     }
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = lang === 'uk' ? 'uk-UA' : 'en-US';
-    utterance.rate = 0.86;
+    utterance.rate = 0.86 * VOICE_SPEED;
     const voice = window.speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(lang));
     if (voice) utterance.voice = voice;
     utterance.onend = done;
@@ -59,6 +64,7 @@ const Sound = (() => {
 
     setPlaying(key);
     player.src = src;
+    player.playbackRate = VOICE_SPEED;
     player.onended = done;
     player.onerror = fallback;
     player.play().catch(fallback);

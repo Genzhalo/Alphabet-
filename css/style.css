@@ -233,6 +233,11 @@ h2 { font-size: 20px; line-height: 28px; font-weight: 900; }
 
 /* Гра */
 .game { position: relative; }
+.games { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 16px; padding: 4px; background: #fff; border: 2px solid var(--ink); border-radius: 999px; box-shadow: 0 3px 0 rgb(28 28 28 / 0.14); }
+.games button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 8px; border-radius: 999px; font-size: 14px; line-height: 1.15; font-weight: 900; transition: background-color 150ms, color 150ms; }
+.games button[aria-pressed='true'] { background: var(--blue); color: #fff; }
+.games .icon { width: 20px; height: 20px; }
+.games-abc { font-size: 18px; }
 .game-card { padding: 16px; }
 .game-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .star-row { display: flex; gap: 6px; }
@@ -250,6 +255,9 @@ h2 { font-size: 20px; line-height: 28px; font-weight: 900; }
 .reveal { display: flex; align-items: baseline; gap: 8px; line-height: 1; }
 .reveal-upper { font-size: 72px; font-weight: 900; color: var(--blue); }
 .reveal-lower { font-size: 48px; font-weight: 800; }
+.question, .game-word { margin-top: 8px; text-align: center; line-height: 36px; }
+.question { font-size: 18px; font-weight: 800; }
+.game-word { --accent: var(--blue); }
 .prompt-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 16px; }
 .repeat { height: 56px; padding: 0 24px; font-size: 18px; background: var(--blue); color: #fff; }
 .hint { height: 56px; padding: 0 16px; gap: 8px; font-size: 16px; font-weight: 800; }
@@ -263,6 +271,8 @@ h2 { font-size: 20px; line-height: 28px; font-weight: 900; }
 .game-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 124px; padding-bottom: 14px; color: var(--ink); line-height: 1; user-select: none; -webkit-user-select: none; }
 .tile-upper { font-size: 60px; font-weight: 900; }
 .tile-lower { margin-top: 4px; font-size: 24px; line-height: 32px; font-weight: 800; opacity: 0.7; }
+.picture-tile { padding: 14px; }
+.picture-tile img { width: 84px; height: 84px; object-fit: contain; pointer-events: none; }
 .tile-bar { position: absolute; bottom: 10px; width: 40px; height: 8px; border-radius: 999px; background: var(--solid); }
 .game-tile.is-wrong { background: #efe9df; color: #7a746b; opacity: 0.65; }
 .game-tile.is-faded { opacity: 0.45; }
@@ -357,6 +367,10 @@ h2 { font-size: 20px; line-height: 28px; font-weight: 900; }
   .star-row .star { width: 40px; height: 40px; }
   .star-total { font-size: 20px; }
   .prompt { padding: 24px; }
+  .games button { min-height: 52px; font-size: 18px; }
+  .question { font-size: 22px; }
+  .game-word { margin-top: 8px; font-size: 36px; line-height: 36px; }
+  .picture-tile img { width: 100px; height: 100px; }
   .prompt-main { gap: 20px; min-height: 104px; }
   .prompt .mascot { width: 96px; height: 96px; }
   .intro { max-width: 320px; }

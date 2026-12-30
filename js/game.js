@@ -1,4 +1,5 @@
-// Гра «Знайди букву»: дитина чує букву й шукає її серед чотирьох плиток.
+// Дві гри з чотирма плитками. Дитина чує букву й шукає:
+// «letter» — саму букву, «picture» — картинку, слово якої починається з цієї букви.
 const Game = (() => {
   const CONFETTI_COLORS = ['#ff5306', '#fde21f', '#008a43', '#0276c3'];
   const timers = new Set();
@@ -36,6 +37,12 @@ const Game = (() => {
     Sound.play('prompt', target.promptAudio, COPY[state.lang].prompt(target), state.lang, state.muted);
   }
 
+  function speakWord() {
+    Sound.play('replay', target.audio, `${target.spokenName}. ${target.word}`, state.lang, state.muted);
+  }
+
+  const isPictureGame = () => state.game === 'picture';
+
   function renderStars() {
     const filled = solved && stars % 5 === 0 ? 5 : stars % 5;
     Array.from($('star-row').children).forEach((el, i) => el.classList.toggle('is-filled', i < filled));
@@ -49,12 +56,15 @@ const Game = (() => {
   }
 
   function render() {
-    const revealed = solved || hintOpen || wrongIds.length > 0;
+    const pictures = isPictureGame();
+    const revealed = pictures || solved || hintOpen || wrongIds.length > 0;
     $('game-intro').hidden = revealed;
     $('game-reveal').hidden = !revealed;
     $('game-upper').textContent = target.upper;
     $('game-lower').textContent = target.lower;
-    $('repeat-text').textContent = COPY[state.lang][solved ? 'hearLetter' : 'again'];
+    $('repeat-text').textContent = COPY[state.lang][!solved ? 'again' : pictures ? 'hearWord' : 'hearLetter'];
+    $('game-question').hidden = !pictures || solved || hintOpen;
+    $('game-word').hidden = !pictures || !(solved || hintOpen);
     $('hint').hidden = solved;
     $('hint').setAttribute('aria-pressed', String(hintOpen));
 
@@ -132,6 +142,17 @@ const Game = (() => {
     tile.type = 'button';
     tile.className = `toy-tile game-tile color-${item.color}`;
     tile.setAttribute('aria-label', `${item.upper} ${item.lower}`);
+    if (isPictureGame()) {
+      tile.classList.add('picture-tile');
+      tile.setAttribute('aria-label', item.word);
+      const img = document.createElement('img');
+      img.src = item.picture;
+      img.alt = '';
+      img.draggable = false;
+      tile.append(img);
+      tile.addEventListener('click', () => choose(item));
+      return tile;
+    }
     const upper = document.createElement('span');
     upper.className = 'tile-upper';
     upper.textContent = item.upper;
@@ -149,9 +170,13 @@ const Game = (() => {
     clearTimers();
     Sound.stop();
     const all = letters();
-    const pool = all.filter((l) => l.id !== excludeId);
+    const pictures = isPictureGame();
+    // З «И» та «Ь» слова не починаються, тому в грі з картинками їх не питаємо.
+    const pool = all.filter((l) => l.id !== excludeId && !(pictures && l.targetIndex !== 0));
     target = pool[Math.floor(Math.random() * pool.length)];
-    options = shuffle([target, ...shuffle(all.filter((l) => l.id !== target.id)).slice(0, 3)]);
+    const others = all.filter((l) => l.id !== target.id && !(pictures && l.otherNames.includes(target.upper)));
+    options = shuffle([target, ...shuffle(others).slice(0, 3)]);
+    fillWord($('game-word'), target);
     wrongIds = [];
     solved = false;
     hintOpen = false;
@@ -166,11 +191,15 @@ const Game = (() => {
       speakPrompt();
       return;
     }
-    Sound.play('replay', target.audio, `${target.spokenName}. ${target.word}`, state.lang, state.muted);
+    speakWord();
   });
   $('hint').addEventListener('click', () => {
     hintOpen = !hintOpen;
     render();
+    if (hintOpen && isPictureGame()) {
+      clearTimers();
+      speakWord();
+    }
   });
 
   return {
@@ -180,12 +209,15 @@ const Game = (() => {
         stars = Number.isInteger(saved) && saved >= 0 ? saved : 0;
       }
       $('confetti').replaceChildren();
+      document.querySelectorAll('[data-game]').forEach((el) => {
+        el.setAttribute('aria-pressed', String(el.dataset.game === state.game));
+      });
       newRound();
     },
     stop: clearTimers,
     setPlaying(key) {
       playing = key;
-      $('repeat').classList.toggle('is-playing', key === 'prompt' || key === 'praise');
+      $('repeat').classList.toggle('is-playing', key === 'prompt' || key === 'praise' || key === 'replay');
       renderMascot();
     },
   };

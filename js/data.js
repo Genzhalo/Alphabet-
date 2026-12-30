@@ -73,6 +73,16 @@ const PRAISE_TEXTS = {
   en: ['Great job!', 'Well done!', 'You got it!', 'Awesome!'],
 };
 
+// Картинки, які дитина може назвати й іншим словом: мишка — на М, щеня — це й пес, і собака.
+// У грі «Знайди картинку» така картинка не з'являється поруч із буквою зі списку, щоб відповідь була одна.
+const OTHER_NAMES = {
+  uk: {
+    'мишка': 'М', 'олівець': 'ОК', 'пес': 'ЩС', 'щеня': 'ПС', 'уж': 'ЗГ', 'юла': 'ДВ', 'шапка': 'КЦ',
+    'ескімо': 'М', 'овечка': 'Б', 'диня': 'К', 'йогурт': 'СН',
+  },
+  en: { 'Bear': 'T', 'Queen': 'PG', 'Dog': 'P', 'Cat': 'K', 'Rabbit': 'B', 'Violin': 'F', 'Juice': 'D' },
+};
+
 function buildAlphabet(lang) {
   return LETTER_ROWS[lang].map(([upper, lower, spokenName, word, targetIndex, picture], i) => {
     const number = String(i + 1).padStart(2, '0');
@@ -84,6 +94,7 @@ function buildAlphabet(lang) {
       word,
       targetIndex,
       color: i % 4,
+      otherNames: OTHER_NAMES[lang][word] || '',
       picture: `assets/pictures/${picture}`,
       audio: `assets/audio/${lang}-${number}.mp3`,
       promptAudio: `assets/audio/game-${lang}-${number}.mp3`,

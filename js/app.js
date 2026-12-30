@@ -19,6 +19,8 @@ const COPY = {
     prev: 'Попередня буква', next: 'Наступна буква',
     gameTitle: 'Знайди букву!', gameHint: 'Натисни на динамік і послухай', again: 'Ще раз', hint: 'Підказка',
     hearLetter: 'Послухати букву', tryAgain: 'Нічого, спробуй ще раз!', stars: 'Зірки',
+    gamesLabel: 'Вибір гри', letterGame: 'Знайди букву', pictureGame: 'Знайди картинку',
+    pictureQuestion: 'Яка картинка на цю букву?', hearWord: 'Послухати слово',
     prompt: (item) => `Знайди букву ${item.spokenName}`,
   },
   en: {
@@ -28,6 +30,8 @@ const COPY = {
     prev: 'Previous letter', next: 'Next letter',
     gameTitle: 'Find the letter!', gameHint: 'Tap the speaker and listen', again: 'Again', hint: 'Hint',
     hearLetter: 'Hear the letter', tryAgain: 'Good try! Listen again!', stars: 'Stars',
+    gamesLabel: 'Choose a game', letterGame: 'Find the letter', pictureGame: 'Find the picture',
+    pictureQuestion: 'Which picture starts with it?', hearWord: 'Hear the word',
     prompt: (item) => `Find letter ${item.upper}`,
   },
 };
@@ -40,6 +44,7 @@ function savedIndex(lang) {
 const state = {
   lang: store.get('abc-lang') === 'en' ? 'en' : 'uk',
   mode: 'letters',
+  game: store.get('abc-game') === 'picture' ? 'picture' : 'letter',
   muted: store.get('abc-muted') === '1',
   index: { uk: savedIndex('uk'), en: savedIndex('en') },
 };
@@ -108,6 +113,18 @@ function renderGrid() {
   }));
 }
 
+// Пише слово й виділяє в ньому потрібну букву.
+function fillWord(el, item) {
+  const chars = Array.from(item.word);
+  const mark = document.createElement('span');
+  mark.className = 'word-target';
+  mark.textContent = chars[item.targetIndex];
+  el.lang = state.lang;
+  el.replaceChildren(
+    chars.slice(0, item.targetIndex).join(''), mark, chars.slice(item.targetIndex + 1).join(''),
+  );
+}
+
 function renderCard() {
   const item = currentLetter();
   const index = state.index[state.lang];
@@ -122,14 +139,7 @@ function renderCard() {
   picture.src = item.picture;
   picture.alt = item.word;
 
-  const chars = Array.from(item.word);
-  const mark = document.createElement('span');
-  mark.className = 'word-target';
-  mark.textContent = chars[item.targetIndex];
-  $('card-word').lang = state.lang;
-  $('card-word').replaceChildren(
-    chars.slice(0, item.targetIndex).join(''), mark, chars.slice(item.targetIndex + 1).join(''),
-  );
+  fillWord($('card-word'), item);
 
   Array.from($('grid').children).forEach((tile, i) => {
     tile.setAttribute('aria-pressed', String(i === index));
@@ -181,6 +191,16 @@ function setMode(mode) {
   if (mode === 'game') Game.start();
 }
 
+function setGame(game) {
+  if (game === state.game) return;
+  Game.stop();
+  Sound.stop();
+  Sound.effect('tap', state.muted);
+  state.game = game;
+  store.set('abc-game', game);
+  Game.start();
+}
+
 function toggleMute() {
   state.muted = !state.muted;
   store.set('abc-muted', state.muted ? '1' : '0');
@@ -200,6 +220,9 @@ document.querySelectorAll('[data-lang]').forEach((el) => {
 });
 document.querySelectorAll('[data-mode]').forEach((el) => {
   el.addEventListener('click', () => setMode(el.dataset.mode));
+});
+document.querySelectorAll('[data-game]').forEach((el) => {
+  el.addEventListener('click', () => setGame(el.dataset.game));
 });
 $('mute').addEventListener('click', toggleMute);
 $('card-button').addEventListener('click', speakLetter);

@@ -75,7 +75,7 @@ async function networkFirst(event) {
   const cache = await caches.open(CACHE);
   const key = event.request.mode === 'navigate' ? self.registration.scope : event.request.url;
   try {
-    const response = await fetch(event.request);
+    const response = await fetch(event.request.url, { cache: 'no-cache' });
     if (response.ok) event.waitUntil(cache.put(key, response.clone()));
     return response;
   } catch (error) {
